@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgroVision — Historial</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="header">
+        <div class="logo"><img src="img/agriculture.png" alt="Logo AgroVision"></div>
+        <div>
+          <div class="brand">AgroVision</div>
+          <div class="subtitle">Historial de detecciones</div>
+        </div>
+      </header>
+      <nav class="menu" style="margin-top:18px">
+        <button onclick="location.href='Dashboard.html'">🏠 Dashboard</button>
+        <button onclick="location.href='gallery.html'">🖼️ Galería</button>
+        <button onclick="location.href='history.html'">📈 Historial</button>
+        <button onclick="location.href='settings.html'">⚙️ Ajustes</button>
+      </nav>
+    </aside>
+
+    <main class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:20px;font-weight:800">Historial</div>
+          <div class="muted">Registro de detecciones y acciones recomendadas</div>
+        </div>
+        <div>
+          <button class="btn secondary" onclick="exportCSV()">Exportar CSV</button>
+          <button class="btn" onclick="clearHistory()">Limpiar historial</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <table class="table">
+          <thead>
+            <tr><th>Fecha</th><th>Detección</th><th>Riesgo</th><th>Recomendación</th></tr>
+          </thead>
+          <tbody id="historyTable">
+            <!-- rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <footer>AgroVision • Historial</footer>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_HISTORY = 'agrovision_history';
+    const historyTable = document.getElementById('historyTable');
+
+    // mock: si no hay historial, cargamos demo
+    function seedDemo(){
+      if(!localStorage.getItem(STORAGE_HISTORY)){
+        const demo = [
+          {date: new Date().toLocaleString(), name:'Mildura leaf spot', risk:'Alto', rec:'Aplicar fungicida X en dosis 0.8L/ha'},
+          {date: new Date(Date.now()-1000*60*60*24).toLocaleString(), name:'Leve clorosis', risk:'Bajo', rec:'Ajustar nitrógeno en 10%'},
+        ];
+        localStorage.setItem(STORAGE_HISTORY, JSON.stringify(demo));
+      }
+    }
+    function loadHistory(){
+      seedDemo();
+      const list = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
+      historyTable.innerHTML = '';
+      list.forEach(it=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${it.date}</td><td>${it.name}</td><td><span class="badge">${it.risk}</span></td><td>${it.rec}</td>`;
+        historyTable.appendChild(tr);
+      });
+    }
+    function exportCSV(){
+      const rows = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
+      if(!rows.length){ alert('No hay historial para exportar'); return;}
+      const csv = [['Fecha','Detección','Riesgo','Recomendación'], ...rows.map(r=>[r.date,r.name,r.risk,r.rec])].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `historial_agrovision_${Date.now()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function clearHistory(){ if(confirm('Limpiar historial?')){ localStorage.removeItem(STORAGE_HISTORY); loadHistory(); } }
+
+    loadHistory();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgroVision — Ajustes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="header">
+        <div class="logo"><img src="img/agriculture.png" alt="Logo AgroVision"></div>
+        <div>
+          <div class="brand">AgroVision</div>
+          <div class="subtitle">Ajustes</div>
+        </div>
+      </header>
+      <nav class="menu" style="margin-top:18px">
+        <button onclick="location.href='Dashboard.html'">🏠 Dashboard</button>
+        <button onclick="location.href='gallery.html'">🖼️ Galería</button>
+        <button onclick="location.href='history.html'">📈 Historial</button>
+        <button onclick="location.href='settings.html'">⚙️ Ajustes</button>
+      </nav>
+    </aside>
+
+    <main class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:20px;font-weight:800">Ajustes</div>
+          <div class="muted">Configura notificaciones, cuenta y conexión</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:grid;gap:12px">
+        <div class="card">
+          <div style="font-weight:700">Cuenta</div>
+          <div class="kv muted">Usuario: <strong id="accName">Tomás</strong></div>
+          <div style="margin-top:8px">
+            <button class="btn secondary" onclick="editAccount()">Editar cuenta</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700">Notificaciones</div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+            <label class="kv">Alertas por WhatsApp</label>
+            <input type="checkbox" id="whatsToggle" />
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+            <label class="kv">Emails</label>
+            <input type="checkbox" id="emailToggle" checked />
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700">Conexiones</div>
+          <div class="muted" style="margin-top:8px">API clima: <strong>OpenWeather</strong></div>
+          <div class="muted" style="margin-top:6px">Pagos: <strong>Nequi / PayU</strong></div>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="saveSettings()">Guardar</button>
+          <button class="btn secondary" onclick="resetDefaults()">Resetear</button>
+        </div>
+      </div>
+
+      <footer>AgroVision • Ajustes</footer>
+    </main>
+  </div>
+
+  <script>
+    function editAccount(){ alert('Editar cuenta - implementar formulario'); }
+    function saveSettings(){ localStorage.setItem('agro_settings', JSON.stringify({whats: !!document.getElementById('whatsToggle').checked, email: !!document.getElementById('emailToggle').checked})); alert('Guardado');}
+    function resetDefaults(){ if(confirm('Resetear ajustes a valores por defecto?')){ localStorage.removeItem('agro_settings'); document.getElementById('whatsToggle').checked=false; document.getElementById('emailToggle').checked=true; } }
+    // cargar
+    (function(){
+      const s = JSON.parse(localStorage.getItem('agro_settings') || '{"whats":false,"email":true}');
+      document.getElementById('whatsToggle').checked = s.whats;
+      document.getElementById('emailToggle').checked = s.email;
+      const u = localStorage.getItem('user') || 'Tomás';
+      document.getElementById('accName').textContent = u;
+    })();
+  </script>
+</body>
+</html>

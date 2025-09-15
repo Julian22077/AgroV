@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgroVision — MVP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar con logo y navegación -->
+    <aside class="sidebar">
+      <header>
+        <div class="logo"><img src="img/agriculture.png" alt="Logo AgroVision"></div>
+        <div>
+          <div class="brand">AgroVision</div>
+          <div class="subtitle">IA para tus cultivos</div>
+        </div>
+      </header>
+
+      <nav class="menu" style="margin-top:18px">
+        <button onclick="location.href='Dashboard.html'">🏠 Dashboard</button>
+        <button onclick="location.href='gallery.html'">🖼️ Galería</button>
+        <button onclick="location.href='history.html'">📈 Historial</button>
+        <button onclick="location.href='settings.html'">⚙️ Ajustes</button>
+      </nav>
+
+      <div style="margin-top:14px">
+        <div class="muted">Plan actual</div>
+        <div style="font-weight:700;margin-top:6px">Pro — $120.000 / mes</div>
+      </div>
+    </aside>
+
+    <!-- Panel principal -->
+    <main class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:20px;font-weight:800">Dashboard</div>
+          <div class="muted">Resumen de detecciones y estado del cultivo</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="muted">Usuario: Tomás</div>
+        </div>
+      </div>
+
+      <!-- Sección de captura -->
+      <section class="capture">
+        <div class="camera-box card">
+          <div class="muted">Apunta con la cámara a la hoja</div>
+          <div id="preview" class="preview">No hay imagen — usa "Capturar"</div>
+          <div class="controls">
+            <button class="btn" id="captureBtn">Capturar</button>
+            <button class="btn secondary" id="uploadBtn">Subir foto</button>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px">
+          <div class="result card">
+            <div>
+              <div class="muted">Última detección</div>
+              <div style="font-weight:800" id="diseaseName">Sin datos</div>
+            </div>
+            <div style="text-align:right">
+              <div class="muted">Riesgo</div>
+              <div class="risk" id="riskLvl">—</div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="stat card"><small class="muted">HC</small><strong id="moisture">—</strong><small class="muted">Humedad suelo</small></div>
+            <div class="stat card"><small class="muted">Temp</small><strong id="temp">—</strong><small class="muted">Temperatura</small></div>
+            <div class="stat card"><small class="muted">NDVI</small><strong id="ndvi">—</strong><small class="muted">Vigor</small></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección Historial -->
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">Historial reciente</div>
+          <button class="btn secondary" id="btn-export">Exportar reporte</button>
+        </div>
+        <div style="margin-top:12px;display:grid;gap:8px" id="historyList">
+          <div class="card" style="padding:10px;border-radius:10px;background:#fff;display:flex;justify-content:space-between;align-items:center">
+            <div class="muted">Sin detecciones aún</div><div class="muted">—</div>
+          </div>
+        </div>
+      </section>
+
+      <footer>AgroVision — maqueta funcional • diseño base en verde • responsive</footer>
+    </main>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*" style="display:none" />
+
+  <script>
+    // Demo JS
+    const captureBtn = document.getElementById('captureBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const preview = document.getElementById('preview');
+    const fileInput = document.getElementById('fileInput');
+    const diseaseName = document.getElementById('diseaseName');
+    const riskLvl = document.getElementById('riskLvl');
+    const moisture = document.getElementById('moisture');
+    const temp = document.getElementById('temp');
+    const ndvi = document.getElementById('ndvi');
+    const historyList = document.getElementById('historyList');
+
+    captureBtn.addEventListener('click', ()=>{
+      preview.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = 'https://picsum.photos/seed/agro/400/300';
+      img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+      preview.appendChild(img);
+      simulateDetection();
+    });
+
+    uploadBtn.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const url = URL.createObjectURL(file);
+      preview.innerHTML = '';
+      const img = document.createElement('img'); img.src=url; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; preview.appendChild(img);
+      simulateDetection();
+    });
+
+    function simulateDetection(){
+      diseaseName.textContent = 'Analizando...'; riskLvl.textContent = '—';
+      setTimeout(()=>{
+        const list = [
+          {name:'Mildura leaf spot', risk:'Alto', m:'32%', t:'26°C', n:'0.78'},
+          {name:'Leve clorosis', risk:'Bajo', m:'20%', t:'24°C', n:'0.62'},
+          {name:'Plaga X (larva)', risk:'Medio', m:'28%', t:'25°C', n:'0.71'},
+        ];
+        const r = list[Math.floor(Math.random()*list.length)];
+        diseaseName.textContent = r.name; riskLvl.textContent = r.risk;
+        moisture.textContent = r.m; temp.textContent = r.t; ndvi.textContent = r.n;
+
+        const card = document.createElement('div'); card.className='card'; card.style.padding='10px'; card.style.display='flex'; card.style.justifyContent='space-between';
+        card.innerHTML = `<div><strong>${r.name}</strong><div class='muted'>${new Date().toLocaleString()}</div></div><div class='muted'>${r.risk}</div>`;
+        historyList.prepend(card);
+      },900);
+    }
+  </script>
+</body>
+</html>

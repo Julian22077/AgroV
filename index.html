@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgroVision — Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-big">
+        <div class="logo"><img src="img/agriculture.png" alt="Logo AgroVision"></div>
+        <div>
+          <div style="font-weight:800;font-size:20px">AgroVision</div>
+          <div class="small muted">IA para proteger tus cultivos</div>
+        </div>
+      </div>
+
+      <div style="text-align:left;">
+        <div class="field">
+          <label class="kv">Correo</label>
+          <input id="email" type="email" placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label class="kv">Contraseña</label>
+          <input id="password" type="password" placeholder="••••••••" />
+        </div>
+      </div>
+
+      <div class="login-actions">
+        <button class="btn" id="loginBtn">Iniciar sesión</button>
+        <button class="btn demo" id="demoBtn">Entrar con perfil demo</button>
+      </div>
+
+      <div style="margin-top:12px" class="small muted">
+        ¿No tienes cuenta? <a href="#" id="registerLink">Regístrate</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Botón normal
+    document.getElementById('loginBtn').addEventListener('click', ()=>{
+      const email = document.getElementById('email').value;
+      if(!email){ alert('Ingresa tu correo'); return;}
+      localStorage.setItem('user', email);
+      window.location.href = 'Dashboard.html';
+    });
+
+    // Botón demo
+    document.getElementById('demoBtn').addEventListener('click', ()=>{
+      // Perfil demo predeterminado
+      localStorage.setItem('user', 'Perfil Demo');
+      window.location.href = 'Dashboard.html';
+    });
+
+    // Link registro
+    document.getElementById('registerLink').addEventListener('click',(e)=>{
+      e.preventDefault();
+      alert('Funcionalidad de registro - próximamente');
+    });
+  </script>
+</body>
+</html>
